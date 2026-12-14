@@ -1,0 +1,34 @@
+1. Form & Field — Database architecture
+Your database has 18 proposed tables divided into six functional groups:
+1. User Management
+users
+user_profiles
+addresses
+
+2. Product Management
+categories
+brands
+products
+product_images
+product_variants
+
+3. Shopping Management
+carts
+cart_items
+wishlists
+wishlist_items
+
+4. Customer Feedback
+reviews
+
+5. Order & Payment
+orders
+order_items
+payments
+
+6. Checkout & Discounts
+coupons
+checkout_attempts
+
+
+er diagram inofrmation dhi --->Notation: || = exactly one, o| = zero or one, o
