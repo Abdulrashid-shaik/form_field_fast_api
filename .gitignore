@@ -7,6 +7,5 @@ __pycache__/
 .py_test_cache/
 .venv/
 *.sqlite3
-migrations/
 coverage/
 .idea/ 
