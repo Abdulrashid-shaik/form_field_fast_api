@@ -1,0 +1,3019 @@
+2. Recommended complete project development roadmap
+This is the order I recommend. Each phase has a specific output, and you should complete and review that output before proceeding.
+Phase 0 — Project baseline verification
+Previous work exists
+Build: Nothing new.
+- Verify current Git commit and branch.
+- Verify database audit is complete.
+- Verify frontend audit against source.
+- Review existing API_CONTRACT.md and BACKEND_ASSIGNMENT.md.
+- Identify conflicting or outdated documentation.
+Deliverable: PROJECT_BASELINE.md
+Phase 1 — API Contract Design
+Next phase
+Build: Complete API specifications.
+
+Design all 13 modules:
+1. Authentication
+2. Users and Profiles
+3. Products
+4. Categories
+5. Brands
+6. Reviews
+7. Addresses
+8. Cart
+9. Wishlist
+10. Coupons
+11. Orders
+12. Payments
+13. Admin Management
+For every endpoint define:
+- Method and URL.
+- Request parameters and JSON body.
+- Response JSON structure.
+- Field types and required fields.
+- HTTP status codes.
+- Error responses.
+- Authentication and permissions.
+- Business rules.
+Deliverable: API_CONTRACT.md
+
+
+
+Phase 2 — Pydantic Schema Design
+Build: Request and response models.
+
+For example, Authentication:
+- RegisterRequest
+- RegisterResponse
+- LoginRequest
+- LoginResponse
+- UserResponse
+- TokenRefreshRequest
+- TokenRefreshResponse
+Understand Pydantic field validation, optional fields, nested schemas, enums and serialization.
+
+Every schema must correspond to an approved API contract.
+
+Deliverable: Organized Pydantic schema files.
+
+
+
+Phase 3 — Backend Foundation
+Build: Core FastAPI infrastructure.
+- Application configuration.
+- Environment variables.
+- MySQL connection management.
+- Database dependency.
+- Centralized exception handling.
+- CORS configuration.
+- API versioning.
+- Logging.
+- Common response/error conventions.
+Deliverable: Working backend foundation.
+
+
+
+Phase 4 — Database Access Layer
+Build: Direct MySQL repository functions.
+- Connection handling.
+- SELECT queries.
+- INSERT queries.
+- UPDATE queries.
+- DELETE queries.
+- JOIN operations.
+- Transactions.
+- Parameterized queries.
+Use mysql.connector directly.
+
+No SQLAlchemy, Alembic or SQLite.
+
+Deliverable: Repository/database access layer.
+
+
+
+
+Phase 5 — Business Logic Layer
+Build: Application services.
+
+This is where actual commerce rules live.
+
+Examples:
+- Email uniqueness.
+- Password hashing.
+- Product stock validation.
+- Cart quantity calculations.
+- Coupon eligibility.
+- Order total calculation.
+- Order cancellation rules.
+- Payment state transitions.
+- Staff authorization.
+Deliverable: Service layer for every module.
+
+
+
+Phase 6 — FastAPI Endpoint Implementation
+Build: Actual REST API endpoints.
+
+Connect:
+
+React → Axios → FastAPI Router → Pydantic → Service → Repository → MySQL
+
+Return responses matching approved contracts.
+
+Deliverable: All required API endpoints.
+
+
+
+Phase 7 — Backend Testing
+Build: Test coverage.
+- Unit tests.
+- API endpoint tests.
+- Validation tests.
+- Authentication tests.
+- Authorization tests.
+- Database integration tests.
+- Error handling tests.
+- Transaction and concurrency tests.
+Deliverable: Verified backend test suite.
+Phase 8 — React Integration
+Build: Connect existing React frontend.
+- Verify Axios base URL.
+- Verify request and response compatibility.
+- Verify token refresh.
+- Verify protected routes.
+- Verify loading and error states.
+- Fix only necessary frontend integration issues.
+Deliverable: Connected frontend and backend.
+
+
+Phase 9 — End-to-End Commerce Workflows
+Build: Complete user journeys.
+1. Registration → Login → Profile.
+2. Browse → Search → Product Details.
+3. Product → Wishlist → Cart.
+4. Cart → Address → Coupon → Checkout.
+5. Order → Payment Simulation → Order History.
+6. Staff → Product Management → Order Management.
+Deliverable: Working end-to-end commerce application.
+Phase 10 — Production Readiness
+Build: Final quality and deployment.
+- Security review.
+- Performance optimization.
+- Database query optimization.
+- Environment separation.
+- Deployment configuration.
+- Logging and monitoring.
+- API documentation.
+- Final README.
+Deliverable: Deployment-ready project.
+
+3. How to complete each phase without confusing Codex
+This is particularly important.
+
+Don't ask Codex to complete an entire phase in one giant prompt.
+
+Use this workflow:
+1. Give Codex one clearly defined task.
+2. Ask it to inspect existing files before implementation.
+3. Ask it to explain its proposed changes.
+4. Approve the design.
+5. Let Codex implement only the approved scope.
+6. Run tests and inspect the results.
+7. Review the code and documentation.
+8. Commit the completed work.
+
+4. How to divide API contract development
+I recommend completing contracts in this order, rather than designing all 43 operations randomly.
+Order	Module group	Why
+1	Authentication + Users	Identity and access
+2	Categories + Brands	Product dependencies
+3	Products + Variants + Images	Core catalogue
+4	Reviews	Depends on users and products
+5	Addresses	Customer shipping details
+6	Cart + Wishlist	Shopping functionality
+7	Coupons	Checkout dependency
+8	Orders	Depends on cart and addresses
+9	Payments	Depends on orders
+10	Admin	Management and authorization
+One important distinction: Admin is a separate authorization/workflow concern, not necessarily a separate database resource. Reuse the appropriate product, category, brand and order APIs with staff permissions where appropriate.
+5. One thing to fix before starting
+Your audit identifies Git revision b6d3af1, whereas our earlier recovery discussion mentioned 622537e.
+
+Don't assume these are the same baseline. Verify the actual current repository history and decide which commit is the approved starting point before Codex makes changes.
+
+Also, the audit says all 43 commerce handlers are absent from the checked-in FastAPI application. Verify that against the current checkout before implementation.
+6. Your immediate next action
+Recommended next task
+Phase 1 — API Contract Design
+
+But first, don't ask Codex to generate all the contracts immediately.
+
+Ask it to:
+1. Read FRONTEND_API_AUDIT.md.
+2. Read the existing API_CONTRACT.md.
+3. Read BACKEND_ASSIGNMENT.md.
+4. Read the actual MySQL migration files.
+5. Map React API operations to database tables.
+6. Identify missing fields, conflicting definitions and unclear business rules.
+7. Prepare a proposed module-wise API contract plan.
+Then review and approve the plan before generating the final contracts.
+
+
+
+# Form & Field — All React API Requests and Expected Responses
+
+I verified your actual React source code, including services.js, endpoints.js, axiosClient.js, Store.jsx and all six page files.
+
+Your frontend currently makes 43 distinct API requests across 13 modules.
+
+Below is everything you need to understand before implementing your FastAPI schemas.
+
+- HTTP method and endpoint.
+- What React sends to FastAPI.
+- What React expects from FastAPI.
+- Example request and response JSON.
+- Suggested Pydantic schema names.
+- Authentication requirements.
+
+The requests reflect your existing React implementation. Response examples follow the proposed API contract and the fields React consumes. 
+They are illustrative because the commerce backend hasn't been implemented yet.
+
+———
+
+# Complete API overview
+
+| Module | GET | POST | PATCH | DELETE | Total |
+|---|---:|---:|---:|---:|---:|
+| Authentication | 1 | 4 | 0 | 0 | 5 |
+| Users and Profiles | 1 | 0 | 1 | 0 | 2 |
+| Products | 2 | 1 | 1 | 1 | 5 |
+| Categories | 1 | 1 | 1 | 1 | 4 |
+| Brands | 1 | 1 | 1 | 1 | 4 |
+| Reviews | 1 | 1 | 1 | 1 | 4 |
+| Addresses | 2 | 1 | 1 | 1 | 5 |
+| Cart | 1 | 1 | 1 | 1 | 4 |
+| Wishlist | 1 | 1 | 0 | 1 | 3 |
+| Coupons | 0 | 1 | 0 | 0 | 1 |
+| Orders | 2 | 2 | 1 | 0 | 5 |
+| Payments | 0 | 1 | 0 | 0 | 1 |
+| Admin Management | Shared | Shared | Shared | Shared | Shared |
+| Total | 13 | 15 | 8 | 7 | 43 |
+
+Admin management reuses the product, category, brand and order endpoints.
+
+———
+
+# Common API conventions
+
+Before looking at individual APIs, understand these common requirements.
+
+## Base URL
+
+Your React Axios configuration uses:
+
+http://localhost:8000/api
+
+For example:
+
+http://localhost:8000/api/products/
+http://localhost:8000/api/cart/
+http://localhost:8000/api/orders/
+
+All existing endpoints have trailing slashes.
+
+## Request headers
+
+For JSON requests:
+
+Content-Type: application/json
+
+For authenticated requests:
+
+Authorization: Bearer <access_token>
+
+Axios automatically attaches the access token when available, except during login and registration. Token refresh uses a separate Axios client.
+
+## Common data types
+
+| Field | JSON type | Python type | Example |
+|---|---|---|---|
+| ID | Integer | int | 12 |
+| Name | String | str | "Linen Shirt" |
+| Email | String | EmailStr | "mira@example.com" |
+| Price | String | str or serialized Decimal | "1299.00" |
+| Stock | Integer | int | 25 |
+| Active | Boolean | bool | true |
+| Date | String | date | "2001-05-12" |
+| Timestamp | String | datetime | "2026-12-15T10:30:00Z" |
+| Nullable value | Null | str | None | null |
+| Collection | Array | list | [] |
+| Nested object | Object | Pydantic model | {"id":1} |
+
+## Common pagination response
+
+Your React frontend expects the following structure for paginated APIs.
+
+{
+  "count": 25,
+  "next": "http://localhost:8000/api/products/?page=2",
+  "previous": null,
+  "results": [
+    {
+      "id": 1,
+      "name": "Linen Shirt"
+    }
+  ]
+}
+
+The example shows one abbreviated result. The proposed page size is 12.
+
+This structure applies to:
+
+- Products
+- Categories
+- Brands
+- Reviews
+- Addresses
+- Orders
+
+For an empty collection:
+
+{
+  "count": 0,
+  "next": null,
+  "previous": null,
+  "results": []
+}
+
+Cart and wishlist are not paginated.
+
+## Common success responses
+
+| Status code | Meaning |
+|---|---|
+| 200 | Successful retrieval, update or action |
+| 201 | Resource created |
+| 204 | Successful deletion, empty response body |
+
+React generally accepts successful 2xx responses. Several write operations ignore the response body and reload the corresponding resource.
+
+———
+
+# MODULE 1 — Authentication
+
+React files
+
+- Account.jsx
+- Store.jsx
+- axiosClient.js
+- services.js
+
+Database tables
+
+- users
+- user_profiles
+- carts
+- wishlists
+
+———
+
+## API 01 — Register user
+
+POST /api/auth/register/
+
+Authentication: Public
+
+React function: authApi.register()
+
+### Request JSON
+
+{
+  "first_name": "Mira",
+  "last_name": "Rao",
+  "email": "mira@example.com",
+  "password": "Example@123",
+  "password_confirm": "Example@123"
+}
+
+### Request fields
+
+| Field | Type | Required |
+|---|---|---|
+| first_name | String | Yes |
+| last_name | String | Yes |
+| email | Email | Yes |
+| password | String | Yes |
+| password_confirm | String | Yes |
+
+### Expected response — 201 Created
+
+{
+  "access": "<access_token>",
+  "refresh": "<refresh_token>",
+  "user": {
+    "id": 1,
+    "first_name": "Mira",
+    "last_name": "Rao",
+    "email": "mira@example.com",
+    "is_staff": false
+  }
+}
+
+### Why React needs this response
+
+Your Store.jsx contains:
+
+tokens.set({
+  access: result.access,
+  refresh: result.refresh
+});
+
+setUser(result.user);
+
+Registration automatically signs the customer in.
+
+### Business rules
+
+- Email must be unique.
+- Password must contain at least eight characters.
+- Both password fields must match.
+- Store only the hashed password.
+- New customers receive is_staff = false.
+- Never return password_hash.
+
+### Suggested schemas
+
+RegisterRequest
+UserResponse
+SessionResponse
+
+———
+
+## API 02 — Login user
+
+POST /api/auth/login/
+
+Authentication: Public
+
+React function: authApi.login()
+
+### Request JSON
+
+{
+  "email": "mira@example.com",
+  "password": "Example@123"
+}
+
+### Expected response — 200 OK
+
+{
+  "access": "<access_token>",
+  "refresh": "<refresh_token>",
+  "user": {
+    "id": 1,
+    "first_name": "Mira",
+    "last_name": "Rao",
+    "email": "mira@example.com",
+    "is_staff": false
+  }
+}
+
+For a staff account, the returned user contains:
+
+{
+  "id": 2,
+  "first_name": "Store",
+  "last_name": "Manager",
+  "email": "manager@example.com",
+  "is_staff": true
+}
+
+### Invalid credentials — 401
+
+{
+  "detail": "Invalid email or password."
+}
+
+### Suggested schemas
+
+LoginRequest
+SessionResponse
+
+Login and registration can share the same response schema.
+
+———
+
+## API 03 — Refresh access token
+
+POST /api/auth/token/refresh/
+
+Authentication: Refresh token required
+
+React function: refreshClient.post()
+
+### Request JSON
+
+{
+  "refresh": "<refresh_token>"
+}
+
+### Expected response — 200 OK
+
+{
+  "access": "<new_access_token>"
+}
+
+React also supports a response containing a replacement refresh token if rotation is introduced later.
+
+{
+  "access": "<new_access_token>",
+  "refresh": "<new_refresh_token>"
+}
+
+Refresh rotation is still a design decision.
+
+### React workflow
+
+Access token expires
+        ↓
+Backend returns 401
+        ↓
+Axios calls refresh endpoint
+        ↓
+Backend returns new access token
+        ↓
+Axios retries original request
+
+### Suggested schemas
+
+TokenRefreshRequest
+TokenRefreshResponse
+
+———
+
+## API 04 — Get current authenticated user
+
+GET /api/auth/me/
+
+Authentication: Required
+
+React function: authApi.me()
+
+### Request body
+
+None.
+
+### Expected response — 200 OK
+
+{
+  "id": 1,
+  "first_name": "Mira",
+  "last_name": "Rao",
+  "email": "mira@example.com",
+  "is_staff": false
+}
+
+React uses this API when restoring a saved login session after refreshing the browser.
+
+Important: React expects the user object directly. It does not read a nested user property here.
+
+### Suggested schema
+
+UserResponse
+
+———
+
+## API 05 — Change password
+
+POST /api/auth/change-password/
+
+Authentication: Required
+
+React function: authApi.password()
+
+### Request JSON
+
+{
+  "old_password": "Example@123",
+  "new_password": "NewExample@456",
+  "new_password_confirm": "NewExample@456"
+}
+
+### Proposed response — 200 OK
+
+{
+  "detail": "Password changed."
+}
+
+React ignores the response body and displays its own success message.
+
+### Business rules
+
+- Verify the old password.
+- Validate the new password.
+- Check both new passwords match.
+- Hash and store the new password.
+
+### Suggested schemas
+
+ChangePasswordRequest
+MessageResponse
+
+———
+
+# MODULE 2 — Users and Profiles
+
+React file: Account.jsx
+
+Database tables
+
+users
+user_profiles
+
+———
+
+## API 06 — Get user profile
+
+GET /api/profile/
+
+Authentication: Required
+
+React function: profileApi.get()
+
+### Request body
+
+None.
+
+### Expected response — 200 OK
+
+{
+  "first_name": "Mira",
+  "last_name": "Rao",
+  "email": "mira@example.com",
+  "phone": "9876543210",
+  "date_of_birth": "2001-05-12",
+  "profile_image": "https://example.com/profile.jpg"
+}
+
+### Database mapping
+
+| Response field | Database column |
+|---|---|
+| first_name | users.first_name |
+| last_name | users.last_name |
+| email | users.email |
+| phone | user_profiles.phone |
+| date_of_birth | user_profiles.date_of_birth |
+| profile_image | user_profiles.profile_image |
+
+Your backend will combine data from two tables into one response.
+
+### Suggested schema
+
+ProfileResponse
+
+———
+
+## API 07 — Update user profile
+
+PATCH /api/profile/
+
+Authentication: Required
+
+React function: profileApi.update()
+
+### Request JSON
+
+{
+  "first_name": "Mira",
+  "last_name": "Sharma",
+  "phone": "9876543210",
+  "date_of_birth": "2001-05-12",
+  "profile_image": null
+}
+
+React sends an empty string when the phone field is cleared. Empty date and image fields become null.
+
+### Expected response — 200 OK
+
+{
+  "first_name": "Mira",
+  "last_name": "Sharma",
+  "email": "mira@example.com",
+  "phone": "9876543210",
+  "date_of_birth": "2001-05-12",
+  "profile_image": null
+}
+
+React specifically reads:
+
+data.first_name
+data.last_name
+
+### Suggested schemas
+
+ProfileUpdate
+ProfileResponse
+
+———
+
+# MODULE 3 — Products
+
+React files
+
+Catalog.jsx
+ProductDetail.jsx
+Admin.jsx
+UI.jsx
+
+Database tables
+
+products
+categories
+brands
+product_images
+product_variants
+reviews
+
+———
+
+## API 08 — List, search, filter and sort products
+
+GET /api/products/
+
+Authentication: Public for active products. Staff required to include inactive products.
+
+React function: productsApi.list()
+
+This single endpoint supports multiple frontend features.
+
+### All query parameters
+
+| Parameter | Type | Example |
+|---|---|---|
+| page | Integer | 1 |
+| search | String | shirt |
+| category | Integer | 2 |
+| brand | Integer | 3 |
+| min_price | Decimal string | 500 |
+| max_price | Decimal string | 2000 |
+| is_featured | Boolean | true |
+| in_stock | Boolean | true |
+| on_sale | Boolean | true |
+| ordering | String | -price |
+| include_inactive | Boolean | true |
+
+All are optional.
+
+### Actual request variations
+
+All products
+
+GET /api/products/
+
+Search
+
+GET /api/products/?search=shirt
+
+Featured products
+
+GET /api/products/?is_featured=true
+
+New arrivals
+
+GET /api/products/?ordering=-created_at
+
+Highest-rated products
+
+GET /api/products/?ordering=-average_rating
+
+Discounted products
+
+GET /api/products/?on_sale=true
+
+Combined filtering
+
+GET /api/products/?category=2&brand=3&min_price=500&max_price=2000&in_stock=true&page=1
+
+Admin product listing
+
+GET /api/products/?page=1&search=&include_inactive=true
+
+### Supported ordering values
+
+| Value | Meaning |
+|---|---|
+| -created_at | Newest first |
+| price | Lowest price first |
+| -price | Highest price first |
+| name | Alphabetical order |
+| -average_rating | Highest rating first |
+
+### Expected response — 200 OK
+
+{
+  "count": 1,
+  "next": null,
+  "previous": null,
+  "results": [
+    {
+      "id": 12,
+      "name": "Premium Linen Shirt",
+      "slug": "premium-linen-shirt",
+      "description": "Comfortable pure linen shirt.",
+      "short_description": "Lightweight summer shirt",
+      "price": "1499.00",
+      "discount_price": "1299.00",
+      "stock": 25,
+      "sku": "LIN-001",
+      "is_active": true,
+      "is_featured": true,
+      "category": {
+        "id": 2,
+        "name": "Clothing",
+        "slug": "clothing",
+        "description": "Everyday clothing",
+        "image": null,
+        "parent": null,
+        "is_active": true
+      },
+      "brand": {
+        "id": 3,
+        "name": "Field Studio",
+        "slug": "field-studio",
+        "description": "Premium clothing",
+        "logo": null,
+        "is_active": true
+      },
+      "images": [
+        {
+          "id": 1,
+          "image": "https://example.com/shirt.jpg",
+          "alt_text": "White linen shirt",
+          "is_primary": true,
+          "display_order": 1
+        }
+      ],
+      "variants": [
+        {
+          "id": 5,
+          "name": "Medium",
+          "sku": "LIN-001-M",
+          "price": "1299.00",
+          "stock": 10
+        }
+      ],
+      "average_rating": 4.5,
+      "review_count": 20,
+      "created_at": "2026-12-15T10:30:00Z"
+    }
+  ]
+}
+
+The proposed contract also adds a revision field for preventing stale admin updates. Current React does not use it yet.
+
+### Important
+
+Your admin editor initializes its form directly from product listing results. Therefore, staff product listing responses must include complete nested product information.
+
+### Suggested schemas
+
+ProductQuery
+ProductImageResponse
+ProductVariantResponse
+ProductResponse
+ProductPage
+
+———
+
+## API 09 — Get product details
+
+GET /api/products/12/
+
+Authentication: Public
+
+React function: productsApi.get(id)
+
+### Path parameter
+
+id = 12
+
+### Expected response — 200 OK
+
+A single complete ProductResponse, using the same product structure shown in API 08.
+
+Example:
+
+{
+  "id": 12,
+  "name": "Premium Linen Shirt",
+  "slug": "premium-linen-shirt",
+  "description": "Comfortable pure linen shirt.",
+  "short_description": "Lightweight summer shirt",
+  "price": "1499.00",
+  "discount_price": "1299.00",
+  "stock": 25,
+  "sku": "LIN-001",
+  "is_active": true,
+  "is_featured": true,
+  "category": {
+    "id": 2,
+    "name": "Clothing",
+    "slug": "clothing",
+    "description": null,
+    "image": null,
+    "parent": null,
+    "is_active": true
+  },
+  "brand": null,
+  "images": [],
+  "variants": [
+    {
+      "id": 5,
+      "name": "Medium",
+      "sku": "LIN-001-M",
+      "price": "1299.00",
+      "stock": 10
+    },
+    {
+      "id": 6,
+      "name": "Large",
+      "sku": "LIN-001-L",
+      "price": "1399.00",
+      "stock": 15
+    }
+  ],
+  "average_rating": 4.5,
+  "review_count": 20,
+  "created_at": "2026-12-15T10:30:00Z"
+}
+
+React uses:
+
+product.category.name
+product.brand?.name
+product.images.map(...)
+product.variants.find(...)
+product.variants.length
+product.average_rating
+product.review_count
+
+Always return arrays for images and variants, even when empty.
+
+### Suggested schema
+
+ProductResponse
+
+———
+
+## API 10 — Create product
+
+POST /api/products/
+
+Authentication: Staff only
+
+React function: resourceApi("products").create()
+
+### Request JSON
+
+{
+  "name": "Premium Linen Shirt",
+  "slug": "premium-linen-shirt",
+  "description": "Comfortable pure linen shirt.",
+  "short_description": "Lightweight summer shirt",
+  "category_id": 2,
+  "brand_id": 3,
+  "price": "1499.00",
+  "discount_price": "1299.00",
+  "stock": 25,
+  "sku": "LIN-001",
+  "is_active": true,
+  "is_featured": true,
+  "images": [
+    {
+      "image": "https://example.com/shirt.jpg",
+      "alt_text": "White linen shirt",
+      "is_primary": true,
+      "display_order": 1
+    }
+  ],
+  "variants": [
+    {
+      "name": "Medium",
+      "sku": "LIN-001-M",
+      "price": "1299.00",
+      "stock": 10
+    },
+    {
+      "name": "Large",
+      "sku": "LIN-001-L",
+      "price": "1399.00",
+      "stock": 15
+    }
+  ]
+}
+
+### Proposed response — 201 Created
+
+Return the complete ProductResponse from API 09, including generated IDs.
+
+React ignores the returned object and reloads the product list.
+
+### Database operations
+
+One API request can insert records into three tables:
+
+products
+    ├── product_images
+    └── product_variants
+
+### Suggested schemas
+
+ProductImageCreate
+ProductVariantCreate
+ProductCreate
+ProductResponse
+
+———
+
+## API 11 — Update product
+
+PATCH /api/products/12/
+
+Authentication: Staff only
+
+React function: resourceApi("products").update()
+
+### Actual React request structure
+
+The current admin editor resends all editable fields.
+
+{
+  "name": "Premium Linen Shirt",
+  "slug": "premium-linen-shirt",
+  "description": "Updated description",
+  "short_description": "Summer collection",
+  "category_id": 2,
+  "brand_id": 3,
+  "price": "1599.00",
+  "discount_price": "1399.00",
+  "stock": 30,
+  "sku": "LIN-001",
+  "is_active": true,
+  "is_featured": false,
+  "images": [
+    {
+      "id": 1,
+      "image": "https://example.com/shirt.jpg",
+      "alt_text": "Updated image",
+      "is_primary": true,
+      "display_order": 1
+    }
+  ],
+  "variants": [
+    {
+      "id": 5,
+      "name": "Medium",
+      "sku": "LIN-001-M",
+      "price": "1399.00",
+      "stock": 15
+    }
+  ]
+}
+
+The proposed PATCH contract also supports partial requests such as:
+
+{
+  "stock": 40
+}
+
+### Important update rules
+
+| Request | Meaning |
+|---|---|
+| Images omitted | Keep existing images |
+| "images": [] | Request removal of all images |
+| Variants omitted | Keep existing variants |
+| "variants": [] | Request removal of all variants, subject to references |
+| "brand_id": null | Remove brand association |
+| "discount_price": null | Remove discount |
+| "stock": 0 | Set stock to zero |
+
+Existing child objects include IDs. New child objects omit IDs.
+
+### Proposed response — 200 OK
+
+Complete updated ProductResponse.
+
+React reloads the product list.
+
+The proposed If-Match concurrency header will require a later frontend change.
+
+### Suggested schemas
+
+ProductUpdate
+ProductImageUpdate
+ProductVariantUpdate
+ProductResponse
+
+———
+
+## API 12 — Delete product
+
+DELETE /api/products/12/
+
+Authentication: Staff only
+
+### Request body
+
+None.
+
+### Expected response — 204 No Content
+
+Empty response body.
+
+### Possible error — 409 Conflict
+
+{
+  "detail": "This record is still in use."
+}
+
+Referenced products should be protected according to the deletion rules in the contract.
+
+———
+
+# MODULE 4 — Categories
+
+Database table: categories
+
+———
+
+## API 13 — List categories
+
+GET /api/categories/
+
+Authentication: Public for active categories
+
+### Query examples
+
+GET /api/categories/?page=1
+
+GET /api/categories/?page=1&search=clothing&include_inactive=true
+
+The second request is used by staff.
+
+### Expected response — 200 OK
+
+{
+  "count": 2,
+  "next": null,
+  "previous": null,
+  "results": [
+    {
+      "id": 1,
+      "name": "Fashion",
+      "slug": "fashion",
+      "description": "Fashion collection",
+      "image": null,
+      "parent": null,
+      "is_active": true
+    },
+    {
+      "id": 2,
+      "name": "Clothing",
+      "slug": "clothing",
+      "description": "Everyday clothing",
+      "image": "https://example.com/clothing.jpg",
+      "parent": {
+        "id": 1,
+        "name": "Fashion"
+      },
+      "is_active": true
+    }
+  ]
+}
+
+React uses the categories for:
+
+- Homepage category cards.
+- Product filters.
+- Admin management.
+
+The product filter loads all available category pages.
+
+### Suggested schemas
+
+CategoryParent
+CategoryResponse
+CategoryPage
+
+———
+
+## API 14 — Create category
+
+POST /api/categories/
+
+Authentication: Staff only
+
+### Request JSON
+
+{
+  "name": "Clothing",
+  "slug": "clothing",
+  "description": "Everyday clothing",
+  "image": "https://example.com/clothing.jpg",
+  "parent_id": 1,
+  "is_active": true
+}
+
+For a top-level category:
+
+{
+  "name": "Fashion",
+  "slug": "fashion",
+  "description": "",
+  "image": null,
+  "parent_id": null,
+  "is_active": true
+}
+
+### Proposed response — 201 Created
+
+{
+  "id": 2,
+  "name": "Clothing",
+  "slug": "clothing",
+  "description": "Everyday clothing",
+  "image": "https://example.com/clothing.jpg",
+  "parent": {
+    "id": 1,
+    "name": "Fashion"
+  },
+  "is_active": true
+}
+
+### Suggested schemas
+
+CategoryCreate
+CategoryResponse
+
+———
+
+## API 15 — Update category
+
+PATCH /api/categories/2/
+
+Authentication: Staff only
+
+### Request JSON
+
+{
+  "name": "Men's Clothing",
+  "slug": "mens-clothing",
+  "description": "Updated clothing collection",
+  "image": null,
+  "parent_id": 1,
+  "is_active": true
+}
+
+### Proposed response — 200 OK
+
+Updated CategoryResponse using the structure from API 14.
+
+React reloads the category list.
+
+### Suggested schemas
+
+CategoryUpdate
+CategoryResponse
+
+———
+
+## API 16 — Delete category
+
+DELETE /api/categories/2/
+
+Authentication: Staff only
+
+Request body: None.
+
+Response: 204 No Content.
+
+The backend must check product and child-category references before deletion.
+
+———
+
+# MODULE 5 — Brands
+
+Database table: brands
+
+———
+
+## API 17 — List brands
+
+GET /api/brands/
+
+Authentication: Public for active brands
+
+### Query examples
+
+GET /api/brands/?page=1
+
+GET /api/brands/?page=1&search=field&include_inactive=true
+
+### Expected response — 200 OK
+
+{
+  "count": 1,
+  "next": null,
+  "previous": null,
+  "results": [
+    {
+      "id": 3,
+      "name": "Field Studio",
+      "slug": "field-studio",
+      "description": "Premium clothing brand",
+      "logo": "https://example.com/logo.jpg",
+      "is_active": true
+    }
+  ]
+}
+
+### Suggested schemas
+
+BrandResponse
+BrandPage
+
+———
+
+## API 18 — Create brand
+
+POST /api/brands/
+
+Authentication: Staff only
+
+### Request JSON
+
+{
+  "name": "Field Studio",
+  "slug": "field-studio",
+  "description": "Premium clothing brand",
+  "logo": "https://example.com/logo.jpg",
+  "is_active": true
+}
+
+### Proposed response — 201 Created
+
+{
+  "id": 3,
+  "name": "Field Studio",
+  "slug": "field-studio",
+  "description": "Premium clothing brand",
+  "logo": "https://example.com/logo.jpg",
+  "is_active": true
+}
+
+### Suggested schemas
+
+BrandCreate
+BrandResponse
+
+———
+
+## API 19 — Update brand
+
+PATCH /api/brands/3/
+
+Authentication: Staff only
+
+### Request JSON
+
+{
+  "name": "Field Studio",
+  "slug": "field-studio",
+  "description": "Updated brand description",
+  "logo": null,
+  "is_active": false
+}
+
+### Proposed response — 200 OK
+
+Updated BrandResponse.
+
+React reloads the brand list.
+
+### Suggested schemas
+
+BrandUpdate
+BrandResponse
+
+———
+
+## API 20 — Delete brand
+
+DELETE /api/brands/3/
+
+Authentication: Staff only
+
+Request body: None.
+
+Response: 204 No Content.
+
+The proposed business rule protects brands referenced by existing products.
+
+———
+
+# MODULE 6 — Reviews
+
+React file: ProductDetail.jsx
+
+Database tables
+
+reviews
+users
+products
+
+———
+
+## API 21 — Get product reviews
+
+GET /api/reviews/?product=12&page=1
+
+Authentication: Public
+
+React function: reviewsApi.list()
+
+### Query parameters
+
+| Parameter | Type | Required |
+|---|---|---|
+| product | Integer | Yes |
+| page | Integer | No |
+
+### Expected response — 200 OK
+
+{
+  "count": 1,
+  "next": null,
+  "previous": null,
+  "results": [
+    {
+      "id": 101,
+      "product_id": 12,
+      "rating": 5,
+      "title": "Excellent product",
+      "comment": "Very comfortable and good quality.",
+      "created_at": "2026-12-15T10:30:00Z",
+      "user": {
+        "id": 1,
+        "first_name": "Mira"
+      }
+    }
+  ]
+}
+
+React checks ownership using:
+
+review.user.id === user?.id
+
+Both IDs must be numeric.
+
+### Suggested schemas
+
+ReviewQuery
+ReviewUserResponse
+ReviewResponse
+ReviewPage
+
+———
+
+## API 22 — Create review
+
+POST /api/reviews/
+
+Authentication: Required
+
+### Request JSON
+
+{
+  "product_id": 12,
+  "rating": 5,
+  "title": "Excellent product",
+  "comment": "Very comfortable and good quality."
+}
+
+### Proposed response — 201 Created
+
+{
+  "id": 101,
+  "product_id": 12,
+  "rating": 5,
+  "title": "Excellent product",
+  "comment": "Very comfortable and good quality.",
+  "created_at": "2026-12-15T10:30:00Z",
+  "user": {
+    "id": 1,
+    "first_name": "Mira"
+  }
+}
+
+### Business rules
+
+- Rating must be an integer from 1 to 5.
+- One review per user per product.
+- Author comes from the authenticated user.
+- Client cannot set approval or verified-purchase flags.
+
+Notice the difference in field names:
+
+| Operation | Field |
+|---|---|
+| GET review list | product |
+| POST review | product_id |
+
+This matches your current React implementation.
+
+### Suggested schemas
+
+ReviewCreate
+ReviewResponse
+
+———
+
+## API 23 — Update review
+
+PATCH /api/reviews/101/
+
+Authentication: Review owner only
+
+### Request JSON
+
+{
+  "rating": 4,
+  "title": "Good product",
+  "comment": "Updated review after using it."
+}
+
+React does not send product_id during updates.
+
+### Proposed response — 200 OK
+
+Updated ReviewResponse.
+
+React reloads the review list.
+
+### Suggested schemas
+
+ReviewUpdate
+ReviewResponse
+
+———
+
+## API 24 — Delete review
+
+DELETE /api/reviews/101/
+
+Authentication: Review owner only
+
+Request body: None.
+
+Response: 204 No Content.
+
+Product rating and review count must reflect the deletion on subsequent reads.
+
+———
+
+# MODULE 7 — Addresses
+
+React files
+
+Account.jsx
+Shopping.jsx
+
+Database table: addresses
+
+———
+
+## API 25 — List current user's addresses
+
+GET /api/addresses/?page=1
+
+Authentication: Required
+
+### Expected response — 200 OK
+
+{
+  "count": 1,
+  "next": null,
+  "previous": null,
+  "results": [
+    {
+      "id": 6,
+      "full_name": "Mira Rao",
+      "phone": "9876543210",
+      "address_line_1": "12 Example Road",
+      "address_line_2": "Near Central Park",
+      "city": "Hyderabad",
+      "state": "Telangana",
+      "postal_code": "500001",
+      "country": "IN",
+      "address_type": "HOME",
+      "is_default": true
+    }
+  ]
+}
+
+Used by:
+
+- Address book.
+- Checkout address selection.
+
+### Suggested schemas
+
+AddressResponse
+AddressPage
+
+———
+
+## API 26 — Get individual address
+
+GET /api/addresses/6/
+
+Authentication: Address owner only
+
+### Expected response — 200 OK
+
+{
+  "id": 6,
+  "full_name": "Mira Rao",
+  "phone": "9876543210",
+  "address_line_1": "12 Example Road",
+  "address_line_2": "Near Central Park",
+  "city": "Hyderabad",
+  "state": "Telangana",
+  "postal_code": "500001",
+  "country": "IN",
+  "address_type": "HOME",
+  "is_default": true
+}
+
+React uses this response to populate the address edit form.
+
+Avoid returning unnecessary fields such as user_id, created_at and updated_at because the current form copies the response into its editable state.
+
+### Suggested schema
+
+AddressResponse
+
+———
+
+## API 27 — Create address
+
+POST /api/addresses/
+
+Authentication: Required
+
+### Request JSON
+
+{
+  "full_name": "Mira Rao",
+  "phone": "9876543210",
+  "address_line_1": "12 Example Road",
+  "address_line_2": "",
+  "city": "Hyderabad",
+  "state": "Telangana",
+  "postal_code": "500001",
+  "country": "IN",
+  "address_type": "HOME",
+  "is_default": true
+}
+
+### Important frontend and database differences
+
+| React field/value | MySQL field/value |
+|---|---|
+| full_name | recipient_name |
+| HOME | home |
+| WORK | office |
+| OTHER | other |
+| IN | Country column defaults to India |
+
+Your backend must translate these values consistently.
+
+### Proposed response — 201 Created
+
+Complete AddressResponse with generated ID and resolved default status.
+
+### Suggested schemas
+
+AddressCreate
+AddressResponse
+
+———
+
+## API 28 — Update address
+
+PATCH /api/addresses/6/
+
+Authentication: Address owner only
+
+### Request JSON
+
+{
+  "full_name": "Mira Rao",
+  "phone": "9876543210",
+  "address_line_1": "25 Example Avenue",
+  "address_line_2": "Second Floor",
+  "city": "Hyderabad",
+  "state": "Telangana",
+  "postal_code": "500002",
+  "country": "IN",
+  "address_type": "WORK",
+  "is_default": false
+}
+
+### Proposed response — 200 OK
+
+Updated AddressResponse.
+
+React removes id from the form before submitting. The address ID is provided in the URL.
+
+### Suggested schemas
+
+AddressUpdate
+AddressResponse
+
+———
+
+## API 29 — Delete address
+
+DELETE /api/addresses/6/
+
+Authentication: Address owner only
+
+Request body: None.
+
+Response: 204 No Content.
+
+Deleting an address must preserve historical order shipping information.
+
+———
+
+# MODULE 8 — Cart
+
+React files
+
+Shopping.jsx
+ProductDetail.jsx
+Store.jsx
+Layout.jsx
+
+Database tables
+
+carts
+cart_items
+products
+product_variants
+product_images
+
+———
+
+## API 30 — Get current user's cart
+
+GET /api/cart/
+
+Authentication: Required
+
+React function: cartApi.get()
+
+### Expected response — 200 OK
+
+{
+  "items": [
+    {
+      "id": 9,
+      "product": {
+        "id": 12,
+        "name": "Premium Linen Shirt",
+        "price": "1499.00",
+        "discount_price": "1299.00",
+        "stock": 25,
+        "images": [
+          {
+            "id": 1,
+            "image": "https://example.com/shirt.jpg",
+            "alt_text": "White linen shirt",
+            "is_primary": true,
+            "display_order": 1
+          }
+        ],
+        "variants": [
+          {
+            "id": 5,
+            "name": "Medium",
+            "sku": "LIN-001-M",
+            "price": "1299.00",
+            "stock": 10
+          }
+        ]
+      },
+      "variant": {
+        "id": 5,
+        "name": "Medium",
+        "sku": "LIN-001-M",
+        "price": "1299.00",
+        "stock": 10
+      },
+      "quantity": 2,
+      "unit_price": "1299.00",
+      "total_price": "2598.00"
+    }
+  ],
+  "subtotal": "2598.00",
+  "discount": "0.00",
+  "shipping_charge": "0.00",
+  "tax": "0.00",
+  "total": "2598.00"
+}
+
+The nested product above is abbreviated for readability. The proposed contract reuses the complete ProductResponse.
+
+### Empty cart response
+
+{
+  "items": [],
+  "subtotal": "0.00",
+  "discount": "0.00",
+  "shipping_charge": "0.00",
+  "tax": "0.00",
+  "total": "0.00"
+}
+
+### React reads
+
+cart.items
+cart.items.length
+cart.subtotal
+cart.discount
+cart.total
+item.product.name
+item.variant?.name
+item.quantity
+item.unit_price
+item.total_price
+
+### Suggested schemas
+
+CartItemResponse
+CartResponse
+
+———
+
+## API 31 — Add item to cart
+
+POST /api/cart/items/
+
+Authentication: Required
+
+### Request JSON — Product with variant
+
+{
+  "product_id": 12,
+  "variant_id": 5,
+  "quantity": 2
+}
+
+### Request JSON — Product without variant
+
+{
+  "product_id": 15,
+  "variant_id": null,
+  "quantity": 1
+}
+
+### Important schema requirement
+
+variant_id: int | None
+
+The JSON key is required by the proposed contract, and its value can be null for a standard product.
+
+### Proposed response
+
+- 201 Created for a new cart item.
+- 200 OK when merging an existing cart item.
+
+Example abbreviated response:
+
+{
+  "id": 9,
+  "product": {
+    "id": 12,
+    "name": "Premium Linen Shirt"
+  },
+  "variant": {
+    "id": 5,
+    "name": "Medium"
+  },
+  "quantity": 2,
+  "unit_price": "1299.00",
+  "total_price": "2598.00"
+}
+
+React ignores the returned body and immediately requests the cart again.
+
+POST /cart/items/
+        ↓
+GET /cart/
+
+### Business rules
+
+- Quantity must be a positive integer.
+- Product must be available.
+- Variant must belong to that product.
+- Validate available stock.
+- Merge existing matching cart lines.
+- Calculate prices on the backend.
+
+### Suggested schemas
+
+CartItemCreate
+CartItemResponse
+
+———
+
+## API 32 — Update cart quantity
+
+PATCH /api/cart/items/9/
+
+Authentication: Cart owner only
+
+### Request JSON
+
+{
+  "quantity": 3
+}
+
+### Proposed response — 200 OK
+
+Updated CartItemResponse.
+
+The updated amount fields would be:
+
+{
+  "quantity": 3,
+  "unit_price": "1299.00",
+  "total_price": "3897.00"
+}
+
+React reloads the cart.
+
+Important: 9 is the cart item ID, not the product ID.
+
+### Suggested schemas
+
+CartItemUpdate
+CartItemResponse
+
+———
+
+## API 33 — Remove cart item
+
+DELETE /api/cart/items/9/
+
+Authentication: Cart owner only
+
+Request body: None.
+
+Response: 204 No Content.
+
+React requests the updated cart afterward.
+
+———
+
+# MODULE 9 — Wishlist
+
+Database tables
+
+wishlists
+wishlist_items
+products
+
+———
+
+## API 34 — Get wishlist
+
+GET /api/wishlist/
+
+Authentication: Required
+
+### Expected response — 200 OK
+
+{
+  "items": [
+    {
+      "id": 17,
+      "product": {
+        "id": 12,
+        "name": "Premium Linen Shirt",
+        "price": "1499.00",
+        "discount_price": "1299.00",
+        "images": [
+          {
+            "id": 1,
+            "image": "https://example.com/shirt.jpg",
+            "alt_text": "White linen shirt",
+            "is_primary": true,
+            "display_order": 1
+          }
+        ],
+        "variants": [
+          {
+            "id": 5,
+            "name": "Medium",
+            "sku": "LIN-001-M",
+            "price": "1299.00",
+            "stock": 10
+          }
+        ]
+      }
+    }
+  ]
+}
+
+The product is abbreviated above. Reuse the complete ProductResponse for implementation.
+
+### Empty wishlist
+
+{
+  "items": []
+}
+
+React specifically checks:
+
+item.product.variants.length
+
+The variants array must always exist.
+
+### Suggested schemas
+
+WishlistItemResponse
+WishlistResponse
+
+———
+
+## API 35 — Add product to wishlist
+
+POST /api/wishlist/items/
+
+Authentication: Required
+
+### Request JSON
+
+{
+  "product_id": 12
+}
+
+### Proposed response
+
+201 Created for a new item or 200 OK for an existing saved item.
+
+{
+  "id": 17,
+  "product": {
+    "id": 12,
+    "name": "Premium Linen Shirt"
+  }
+}
+
+The product object is abbreviated here.
+
+React reloads the wishlist afterward.
+
+### Business rules
+
+- Prevent duplicate wishlist entries.
+- Adding the same product again should be harmless.
+- Variant selection is unnecessary when saving.
+
+### Suggested schemas
+
+WishlistItemCreate
+WishlistItemResponse
+
+———
+
+## API 36 — Remove wishlist item
+
+DELETE /api/wishlist/items/17/
+
+Authentication: Wishlist owner only
+
+Request body: None.
+
+Response: 204 No Content.
+
+### How moving to cart currently works
+
+React has no dedicated move-to-cart endpoint.
+
+For a product without variants, it performs:
+
+POST /cart/items/
+        ↓
+GET /cart/
+        ↓
+DELETE /wishlist/items/17/
+        ↓
+GET /wishlist/
+
+For a product with variants, React opens the product detail page so the customer can select a variant.
+
+———
+
+# MODULE 10 — Coupons
+
+React file: Shopping.jsx
+
+Database table: coupons
+
+———
+
+## API 37 — Validate coupon
+
+POST /api/coupons/validate/
+
+Authentication: Required
+
+React function: couponsApi.validate()
+
+### Request JSON
+
+{
+  "code": "SAVE10",
+  "cart_total": "2598.00"
+}
+
+Your actual React code sends:
+
+couponsApi.validate({
+  code,
+  cart_total: cart.subtotal
+})
+
+### Expected valid response — 200 OK
+
+{
+  "valid": true,
+  "code": "SAVE10",
+  "discount": "259.80",
+  "message": "Code accepted."
+}
+
+### Expected invalid coupon response — 200 OK
+
+{
+  "valid": false,
+  "code": "SAVE10",
+  "discount": "0.00",
+  "message": "Coupon is not eligible for this bag."
+}
+
+### React reads
+
+result.valid
+result.code
+result.discount
+result.message
+
+### Important
+
+React saves the returned coupon object:
+
+setCoupon(result.valid ? result : null);
+
+Later, checkout sends:
+
+coupon_code: coupon?.code || ""
+
+Therefore, returning the normalized coupon code is essential.
+
+### Business rules
+
+The backend must check:
+
+- Whether the coupon exists.
+- Active status.
+- Starting and expiry dates.
+- Minimum purchase amount.
+- Usage limits.
+- Discount percentage or fixed amount.
+- Maximum discount.
+- Actual server-calculated cart subtotal.
+
+Coupon preview should not consume a redemption.
+
+### Suggested schemas
+
+CouponValidateRequest
+CouponValidateResponse
+
+———
+
+# MODULE 11 — Orders
+
+React files
+
+Shopping.jsx
+Orders.jsx
+Admin.jsx
+
+Database tables
+
+orders
+order_items
+payments
+checkout_attempts
+addresses
+carts
+cart_items
+products
+product_variants
+coupons
+
+———
+
+## API 38 — Get orders
+
+GET /api/orders/?page=1
+
+Authentication: Required
+
+### Customer request
+
+GET /api/orders/?page=1
+
+### Admin request
+
+GET /api/orders/?page=1&search=&scope=all
+
+### Expected response — 200 OK
+
+{
+  "count": 1,
+  "next": null,
+  "previous": null,
+  "results": [
+    {
+      "id": 21,
+      "order_number": "FF-20261215-0021",
+      "order_status": "CONFIRMED",
+      "created_at": "2026-12-15T10:30:00Z",
+      "total": "2338.20",
+      "items": [
+        {
+          "id": 31,
+          "product_name": "Premium Linen Shirt",
+          "sku": "LIN-001-M",
+          "variant_name": "Medium",
+          "quantity": 2,
+          "unit_price": "1299.00",
+          "total_price": "2598.00"
+        }
+      ]
+    }
+  ]
+}
+
+React reads:
+
+order.id
+order.order_number
+order.order_status
+order.created_at
+order.items.length
+order.total
+
+### Suggested schemas
+
+OrderQuery
+OrderItemResponse
+OrderListResponse
+OrderPage
+
+———
+
+## API 39 — Create order / checkout
+
+POST /api/orders/
+
+Authentication: Required
+
+This is one of the most important APIs in your project.
+
+### Request JSON — Cash on delivery
+
+{
+  "address_id": 6,
+  "payment_method": "COD",
+  "coupon_code": "",
+  "idempotency_key": "123e4567-e89b-42d3-a456-426614174000"
+}
+
+### Request JSON — Simulated card payment with coupon
+
+{
+  "address_id": 6,
+  "payment_method": "CARD_SIMULATION",
+  "coupon_code": "SAVE10",
+  "idempotency_key": "550e8400-e29b-41d4-a716-446655440000"
+}
+
+### Request fields
+
+| Field | Type | Required |
+|---|---|---|
+| address_id | Integer | Yes |
+| payment_method | String | Yes |
+| coupon_code | String | Yes, empty allowed |
+| idempotency_key | UUID | Yes |
+
+### What React does not send
+
+React does not send:
+
+- User ID.
+- Product list.
+- Cart ID.
+- Product prices.
+- Quantities.
+- Discount amount.
+- Tax.
+- Shipping charges.
+- Total amount.
+- Payment success status.
+
+The backend retrieves and calculates these independently.
+
+### Expected response — 201 Created
+
+{
+  "id": 21,
+  "order_number": "FF-20261215-0021",
+  "order_status": "PENDING",
+  "payment_method": "CARD_SIMULATION",
+  "payment_status": "PENDING",
+  "subtotal": "2598.00",
+  "discount": "259.80",
+  "shipping_charge": "0.00",
+  "tax": "0.00",
+  "total": "2338.20",
+  "created_at": "2026-12-15T10:30:00Z",
+  "shipping_address": {
+    "full_name": "Mira Rao",
+    "phone": "9876543210",
+    "address_line_1": "12 Example Road",
+    "address_line_2": null,
+    "city": "Hyderabad",
+    "state": "Telangana",
+    "postal_code": "500001",
+    "country": "IN",
+    "address_type": null,
+    "is_default": null
+  },
+  "items": [
+    {
+      "id": 31,
+      "product_name": "Premium Linen Shirt",
+      "sku": "LIN-001-M",
+      "variant_name": "Medium",
+      "quantity": 2,
+      "unit_price": "1299.00",
+      "total_price": "2598.00"
+    }
+  ]
+}
+
+React immediately needs only:
+
+order.id
+
+Because it navigates to:
+
+navigate(`/orders/${order.id}/success`)
+
+The success page then retrieves the complete order details.
+
+### What is idempotency_key?
+
+React generates it using:
+
+crypto.randomUUID()
+
+It allows the backend to recognize repeated checkout submissions.
+
+| Situation | Expected result |
+|---|---|
+| New key | Create order |
+| Same key and same request | Return existing order |
+| Same key and different request | Return 409 Conflict |
+
+Your database's checkout_attempts table is relevant here. Durable payload comparison still requires the storage decision recorded in the API contract.
+
+### Suggested schemas
+
+OrderCreate
+OrderResponse
+
+———
+
+## API 40 — Get individual order details
+
+GET /api/orders/21/
+
+Authentication: Order owner only
+
+### Request body
+
+None.
+
+### Expected response — 200 OK
+
+The complete OrderResponse from API 39, reflecting the current order and payment statuses.
+
+This API is used by both:
+
+/orders/21/
+/orders/21/success
+
+These are frontend navigation routes. Both screens use the same backend order-detail endpoint.
+
+### Important database mapping
+
+| React response field | MySQL field |
+|---|---|
+| order_status | orders.status |
+| subtotal | orders.subtotal |
+| discount | orders.discount_amount |
+| shipping_charge | orders.shipping_amount |
+| tax | orders.tax_amount |
+| total | orders.total_amount |
+| payment_method | payments.payment_method |
+| payment_status | payments.status |
+| shipping_address.full_name | orders.recipient_name |
+| items[].total_price | order_items.subtotal |
+
+The shipping address must come from the historical order snapshot.
+
+### Suggested schema
+
+OrderResponse
+
+———
+
+## API 41 — Update order status
+
+PATCH /api/orders/21/
+
+Authentication: Staff only
+
+React file: Admin.jsx
+
+### Request JSON
+
+{
+  "order_status": "SHIPPED"
+}
+
+### Allowed values in the existing admin dropdown
+
+[
+  "PENDING",
+  "CONFIRMED",
+  "PROCESSING",
+  "SHIPPED",
+  "DELIVERED",
+  "CANCELLED"
+]
+
+Your database also supports refunded, which the current admin dropdown does not expose.
+
+### Proposed response — 200 OK
+
+Updated order summary.
+
+{
+  "id": 21,
+  "order_number": "FF-20261215-0021",
+  "order_status": "SHIPPED",
+  "created_at": "2026-12-15T10:30:00Z",
+  "total": "2338.20",
+  "items": [
+    {
+      "id": 31,
+      "product_name": "Premium Linen Shirt",
+      "sku": "LIN-001-M",
+      "variant_name": "Medium",
+      "quantity": 2,
+      "unit_price": "1299.00",
+      "total_price": "2598.00"
+    }
+  ]
+}
+
+React reloads the admin order list.
+
+### Proposed normal order progression
+
+PENDING
+   ↓
+CONFIRMED
+   ↓
+PROCESSING
+   ↓
+SHIPPED
+   ↓
+DELIVERED
+
+Cancellation is a separate permitted transition from eligible states.
+
+### Suggested schemas
+
+OrderStatusUpdate
+OrderListResponse
+
+———
+
+## API 42 — Cancel order
+
+POST /api/orders/21/cancel/
+
+Authentication: Order owner only
+
+### Request JSON
+
+{}
+
+Your actual React service explicitly sends an empty JSON object.
+
+api.post(action("orders", id, "cancel"), {})
+
+### Proposed response — 200 OK
+
+A complete updated OrderResponse with:
+
+{
+  "id": 21,
+  "order_status": "CANCELLED"
+}
+
+The fragment above shows the relevant changed fields.
+
+### React cancellation conditions
+
+["PENDING", "CONFIRMED"].includes(
+  order.order_status
+)
+
+### Backend responsibilities
+
+- Verify ownership.
+- Check cancellation eligibility.
+- Restore purchased stock once.
+- Release coupon usage where applicable.
+- Handle simulated payment reversal when required.
+- Prevent repeated cancellation from restoring stock twice.
+
+React ignores the action response and reloads the order.
+
+### Suggested schemas
+
+EmptyRequest
+OrderResponse
+
+———
+
+# MODULE 12 — Payments
+
+React file: Orders.jsx
+
+Database tables
+
+payments
+orders
+
+———
+
+## API 43 — Complete simulated payment
+
+POST /api/orders/21/pay/
+
+Authentication: Order owner only
+
+### Request JSON
+
+{
+  "method": "CARD_SIMULATION"
+}
+
+This is the exact request constructed by your React service.
+
+### Proposed response — 200 OK
+
+{
+  "order_id": 21,
+  "order_status": "CONFIRMED",
+  "payment_method": "CARD_SIMULATION",
+  "payment_status": "SUCCESSFUL",
+  "amount": "2338.20",
+  "currency": "INR",
+  "paid_at": "2026-12-15T10:35:00Z"
+}
+
+React currently ignores this response body and reloads the order details.
+
+### Payment button visibility
+
+React checks:
+
+order.payment_method === "CARD_SIMULATION"
+
+And:
+
+["PENDING", "FAILED"].includes(
+  order.payment_status
+)
+
+And:
+
+order.order_status !== "CANCELLED"
+
+### Supported payment methods
+
+[
+  "COD",
+  "CARD_SIMULATION"
+]
+
+### Proposed payment status values
+
+[
+  "PENDING",
+  "PROCESSING",
+  "SUCCESSFUL",
+  "FAILED",
+  "REFUNDED"
+]
+
+The MySQL table stores lowercase payment statuses. The proposed API returns uppercase values.
+
+### Important field-name difference
+
+During checkout:
+
+{
+  "payment_method": "CARD_SIMULATION"
+}
+
+During payment:
+
+{
+  "method": "CARD_SIMULATION"
+}
+
+Both names match the existing React implementation.
+
+### Suggested schemas
+
+PaymentRequest
+PaymentResponse
+
+———
+
+# MODULE 13 — Admin Management
+
+Your frontend does not have a separate set of /api/admin/ endpoints.
+
+The admin page calls the existing resource endpoints with staff privileges.
+
+## Complete admin operations
+
+| Operation | Method | Endpoint |
+|---|---|---|
+| List products | GET | /api/products/?include_inactive=true |
+| Create product | POST | /api/products/ |
+| Update product | PATCH | /api/products/{id}/ |
+| Delete product | DELETE | /api/products/{id}/ |
+| List categories | GET | /api/categories/?include_inactive=true |
+| Create category | POST | /api/categories/ |
+| Update category | PATCH | /api/categories/{id}/ |
+| Delete category | DELETE | /api/categories/{id}/ |
+| List brands | GET | /api/brands/?include_inactive=true |
+| Create brand | POST | /api/brands/ |
+| Update brand | PATCH | /api/brands/{id}/ |
+| Delete brand | DELETE | /api/brands/{id}/ |
+| List all orders | GET | /api/orders/?scope=all |
+| Update order status | PATCH | /api/orders/{id}/ |
+
+These 14 staff operations are already included in the 43 operations above.
+
+Backend authorization must check users.is_staff before allowing privileged requests.
+
+———
+
+# Common error-response JSON
+
+Your existing axiosClient.js supports general errors, field errors and nested validation errors.
+
+## 400 — Validation error
+
+{
+  "email": [
+    "An account with this email already exists."
+  ]
+}
+
+## 400 — Password mismatch
+
+{
+  "password_confirm": [
+    "Passwords do not match."
+  ]
+}
+
+## 400 — Insufficient stock
+
+{
+  "quantity": [
+    "Requested quantity exceeds available stock."
+  ]
+}
+
+## 400 — Nested product validation
+
+{
+  "variants": {
+    "0": {
+      "sku": [
+        "This value is already in use."
+      ]
+    }
+  }
+}
+
+## 401 — Unauthorized
+
+{
+  "detail": "Invalid or expired access token."
+}
+
+## 403 — Forbidden
+
+{
+  "detail": "Staff access required."
+}
+
+## 404 — Resource not found
+
+{
+  "detail": "Resource not found."
+}
+
+## 409 — Checkout conflict
+
+{
+  "detail": "Checkout key was used with different details."
+}
+
+## 500 — Internal server error
+
+{
+  "detail": "Request could not be completed."
+}
+
+FastAPI's default request validation returns 422 with a different structure. We'll address the project's proposed 400 error convention during the backend foundation phase.
+
+———
+
+# Complete Phase 2 schema checklist
+
+Now that you understand all 43 React requests, these are the suggested schemas you should implement.
+
+## 1. common.py
+
+Schema
+MessageResponse
+EmptyRequest
+PageInfo
+PageQuery
+SearchQuery
+
+## 2. users.py
+
+UserResponse
+ProfileResponse
+ProfileUpdate
+
+## 3. auth.py
+
+RegisterRequest
+LoginRequest
+SessionResponse
+TokenRefreshRequest
+TokenRefreshResponse
+ChangePasswordRequest
+
+## 4. categories.py
+
+CategoryParent
+CategoryCreate
+CategoryUpdate
+CategoryResponse
+CategoryPage
+
+## 5. brands.py
+
+BrandCreate
+BrandUpdate
+BrandResponse
+BrandPage
+
+## 6. products.py
+
+ProductQuery
+
+ProductImageCreate
+ProductImageUpdate
+ProductImageResponse
+
+ProductVariantCreate
+ProductVariantUpdate
+ProductVariantResponse
+
+ProductCreate
+ProductUpdate
+ProductResponse
+ProductPage
+
+## 7. reviews.py
+
+ReviewQuery
+ReviewUserResponse
+ReviewCreate
+ReviewUpdate
+ReviewResponse
+ReviewPage
+
+## 8. addresses.py
+
+AddressCreate
+AddressUpdate
+AddressResponse
+AddressPage
+ShippingAddressResponse
+
+## 9. cart.py
+
+CartItemCreate
+CartItemUpdate
+CartItemResponse
+CartResponse
+
+## 10. wishlist.py
+
+WishlistItemCreate
+WishlistItemResponse
+WishlistResponse
+
+## 11. coupons.py
+
+CouponValidateRequest
+CouponValidateResponse
+
+## 12. orders.py
+
+OrderQuery
+OrderCreate
+OrderStatusUpdate
+OrderItemResponse
+OrderListResponse
+OrderResponse
+OrderPage
+
+## 13. payments.py
+
+PaymentRequest
+PaymentResponse
+
+These are suggested Python class names. You can reuse models through inheritance where their structures genuinely match.
+
+———
+
+# APIs that React currently does not request
+
+You don't need to prioritize the following while implementing the existing frontend integration.
+
+| Operation | Current situation |
+|---|---|
+| Server logout | React clears sessionStorage locally |
+| Forgot password | No existing frontend workflow |
+| Reset password | No existing frontend workflow |
+| Category detail GET | No active caller |
+| Brand detail GET | No active caller |
+| Review detail GET | No active caller |
+| PUT requests | No active caller |
+| Clear entire cart | No dedicated request |
+| Move wishlist to cart | Multiple existing requests |
+| Create coupon | No existing admin screen |
+| Update coupon | No existing admin screen |
+| Delete order | Unsupported |
+| Upload product image | Admin submits image URLs |
+| Separate inventory API | Product PATCH handles inventory |
+| Real payment gateway | Outside current project scope |
+
+The earlier contract includes some of these as proposed extensions.
+
+———
+
+My recommendation: Focus on these 43 existing React operations first. Use simple Pydantic models, Field(), EmailStr, Literal, nested models and optional fields. Introduce additional validators only when they solve an actual validation requirement.
+
+This gives you the complete frontend integration target for Phase 2 without requiring you to implement business logic or database operations yet.
+
+
+
+
+### Authentication
+
+1. POST /api/auth/register/
+2. POST /api/auth/login/
+3. POST /api/auth/token/refresh/
+4. GET /api/auth/me/
+5. POST /api/auth/change-password/
+
+### Profile
+
+6. GET /api/profile/
+7. PATCH /api/profile/
+
+### Categories
+
+8. GET /api/categories/
+9. POST /api/categories/
+10. PATCH /api/categories/{id}/
+11. DELETE /api/categories/{id}/
+
+### Brands
+
+12. GET /api/brands/
+13. POST /api/brands/
+14. PATCH /api/brands/{id}/
+15. DELETE /api/brands/{id}/
+
+### Products
+
+16. GET /api/products/
+17. GET /api/products/{id}/
+18. POST /api/products/
+19. PATCH /api/products/{id}/
+20. DELETE /api/products/{id}/
+
+### Cart
+
+21. GET /api/cart/
+22. POST /api/cart/items/
+23. PATCH /api/cart/items/{id}/
+24. DELETE /api/cart/items/{id}/
+
+### Wishlist
+
+25. GET /api/wishlist/
+26. POST /api/wishlist/items/
+27. DELETE /api/wishlist/items/{id}/
+
+### Reviews
+
+28. GET /api/reviews/
+29. POST /api/reviews/
+30. PATCH /api/reviews/{id}/
+31. DELETE /api/reviews/{id}/
+
+### Addresses
+
+32. GET /api/addresses/
+33. GET /api/addresses/{id}/
+34. POST /api/addresses/
+35. PATCH /api/addresses/{id}/
+36. DELETE /api/addresses/{id}/
+
+### Coupons
+
+37. POST /api/coupons/validate/
+
+### Orders
+
+38. GET /api/orders/
+39. POST /api/orders/
+40. GET /api/orders/{id}/
+41. PATCH /api/orders/{id}/
+42. POST /api/orders/{id}/cancel/
+43. POST /api/orders/{id}/pay/
